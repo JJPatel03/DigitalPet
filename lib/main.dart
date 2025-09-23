@@ -16,6 +16,7 @@ class _DigitalPetAppState extends State<DigitalPetApp> {
   String petName = "Your Pet";
   int happinessLevel = 50;
   int hungerLevel = 50;
+  int _energyLevel = 100; //  new energy level variable
 
   TextEditingController _nameController = TextEditingController();
 
@@ -65,10 +66,18 @@ class _DigitalPetAppState extends State<DigitalPetApp> {
 
   void _playWithPet() {
     if (gameOver || gameWon) return;
+    if (_energyLevel <= 0) return; //  can't play if no energy
+
     setState(() {
       happinessLevel += 10;
       if (happinessLevel > 100) happinessLevel = 100;
+
       _updateHunger();
+
+      // playing consumes energy
+      _energyLevel -= 15;
+      if (_energyLevel < 0) _energyLevel = 0;
+
       _checkLossCondition();
     });
   }
@@ -78,7 +87,13 @@ class _DigitalPetAppState extends State<DigitalPetApp> {
     setState(() {
       hungerLevel -= 10;
       if (hungerLevel < 0) hungerLevel = 0;
+
       _updateHappiness();
+
+      // feeding restores energy slightly
+      _energyLevel += 10;
+      if (_energyLevel > 100) _energyLevel = 100;
+
       _checkLossCondition();
     });
   }
@@ -189,8 +204,8 @@ class _DigitalPetAppState extends State<DigitalPetApp> {
                         ),
                         child: Image.asset(
                           "assets/cat-1858946_640.png", // put your pet image here
-                          height: 120,
-                          width: 120,
+                          height: 250,
+                          width: 250,
                           fit: BoxFit.contain,
                         ),
                       ),
@@ -206,6 +221,7 @@ class _DigitalPetAppState extends State<DigitalPetApp> {
                         'Happiness Level: $happinessLevel',
                         style: TextStyle(fontSize: 20.0),
                       ),
+                      SizedBox(height: 16.0),
                       Text(
                         'Mood: ${getMood()}',
                         style: TextStyle(fontSize: 20.0),
@@ -215,6 +231,25 @@ class _DigitalPetAppState extends State<DigitalPetApp> {
                         'Hunger Level: $hungerLevel',
                         style: TextStyle(fontSize: 20.0),
                       ),
+
+                      //  New Energy Bar
+                      SizedBox(height: 16.0),
+                      Text(
+                        'Energy Level: $_energyLevel',
+                        style: TextStyle(fontSize: 20.0),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 30.0, vertical: 8.0),
+                        child: LinearProgressIndicator(
+                          value: _energyLevel / 100,
+                          backgroundColor: Colors.grey[300],
+                          valueColor:
+                              AlwaysStoppedAnimation<Color>(Colors.blue),
+                          minHeight: 15,
+                        ),
+                      ),
+
                       SizedBox(height: 32.0),
 
                       ElevatedButton(
